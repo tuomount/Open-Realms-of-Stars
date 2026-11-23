@@ -1217,8 +1217,10 @@ public class Game implements ActionListener {
    */
   public void showFleetView(final Planet planet, final Fleet fleet,
       final boolean interactive) {
+    int index = getStarMap().getFleetTiles()[fleet.getX()][fleet.getY()]
+        .getPlayerIndex();
     fleetView = new FleetView(planet, fleet,
-        players.getCurrentPlayerInfo().getFleets(),
+        players.getPlayerInfoByIndex(index).getFleets(),
         players.getCurrentPlayerInfo(), interactive, this);
     fleetView.setStarmap(getStarMap());
     this.updateDisplay(fleetView);

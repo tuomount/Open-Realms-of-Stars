@@ -1459,6 +1459,7 @@ public class MapPanel extends JPanel {
    * @param starMap Star map to draw
    */
   public void drawHistoryMap(final StarMap starMap) {
+    setToolTipText(null);
     lastZoomLevel = Tile.ZOOM_NORMAL;
     starMap.setZoomLevel(Tile.ZOOM_NORMAL);
     if (screen == null) {
@@ -1745,6 +1746,7 @@ public class MapPanel extends JPanel {
    */
   public void drawBattleMap(final Combat combat, final PlayerInfo info,
       final StarMap starMap) {
+    setToolTipText(null);
     lastZoomLevel = Tile.ZOOM_NORMAL;
     transparency = transparency * 2;
     if (transparency >= 160) {
@@ -2461,4 +2463,5 @@ public class MapPanel extends JPanel {
   public void redoViewPoints() {
     redoViewPoints = true;
   }
+
 }

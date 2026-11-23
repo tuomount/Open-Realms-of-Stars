@@ -5267,6 +5267,117 @@ public class StarMap {
     return -1;
   }
 
+  /**
+   * Generates a tooltip description for the sector located at the cursor's
+   * current position.
+   *
+   * <p>This method constructs an HTML string that provides information about
+   * the game sector where the cursor is currently positioned. The tooltip
+   * displays details such as whether the sector is uncharted, visibility
+   * status, and specific entities like planets or black holes.</p>
+   *
+   * <p>The output also includes fleet presence if applicable, along with
+   * their names. This method uses player information to determine the current
+   * sector's visibility state, checks for various celestial bodies or
+   * features at that location.</p>
+   *
+   * @return A String containing an HTML-formatted tooltip describing the
+   *  sector below the cursor.
+   */
+  public String createToolTipBelowCursor() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("<html>");
+    byte vis = players.getCurrentPlayerInfo().getSectorVisibility(cursorX,
+        cursorY);
+    boolean interestingUncharted = false;
+    SquareInfo info = getTileInfo(cursorX, cursorY);
+    if (info.getType() == SquareInfo.TYPE_SUN) {
+      Sun sun = getSunByCoordinate(cursorX, cursorY);
+      if (sun != null) {
+        interestingUncharted = true;
+        sb.append(sun.getName());
+      }
+    }
+    if (info.getType() == SquareInfo.TYPE_BLACKHOLE
+        || info.getType() == SquareInfo.TYPE_BLACKHOLE_CENTER) {
+      Sun sun = getSunByCoordinate(cursorX, cursorY);
+      if (sun != null) {
+        interestingUncharted = true;
+        sb.append("black hole");
+      }
+    }
+    if (vis == PlayerInfo.UNCHARTED && !interestingUncharted) {
+      sb.append("Uncharted sector");
+    }
+    if (vis == PlayerInfo.FOG_OF_WAR
+        && (info.getType() == SquareInfo.TYPE_GAS_PLANET
+          || info.getType() == SquareInfo.TYPE_PLANET)) {
+      Planet planet = getPlanetByCoordinate(cursorX, cursorY);
+      if (planet != null) {
+        sb.append(planet.getName());
+      }
+    }
+    if (vis == PlayerInfo.VISIBLE || vis == PlayerInfo.VISIBLE_VEINS) {
+      Planet planet = null;
+      boolean orbiting = false;
+      boolean and = false;
+      if (info.getType() == SquareInfo.TYPE_GAS_PLANET
+          || info.getType() == SquareInfo.TYPE_PLANET) {
+        planet = getPlanetByCoordinate(cursorX, cursorY);
+        if (planet != null) {
+          sb.append(planet.getName());
+          orbiting = true;
+          if (planet.getOrbital() != null) {
+            sb.append(" has ");
+            sb.append(planet.getOrbital().getName());
+            and = true;
+          }
+        }
+      }
+      if (isValidCoordinate(cursorX, cursorY)
+          && fleetTiles[cursorX][cursorY] != null) {
+        int playerIndex = fleetTiles[cursorX][cursorY].getPlayerIndex();
+        if (playerIndex != -1) {
+          PlayerInfo realm = getPlayerByIndex(playerIndex);
+          int count = 0;
+          boolean first = true;
+          for (int i = 0; i < realm.getFleets().getNumberOfFleets(); i++) {
+            Fleet fleet = realm.getFleets().getByIndex(i);
+            if (fleet.getX() == cursorX && fleet.getY() == cursorY) {
+              count++;
+              if (and) {
+                sb.append(" and");
+                and = false;
+                first = false;
+              }
+              if (orbiting) {
+                sb.append(" orbiting fleets");
+                orbiting = false;
+                first = false;
+              }
+              if (!first) {
+                sb.append("<br>");
+              }
+              first = false;
+              sb.append(fleet.getName());
+            }
+          }
+          if (count > 0) {
+            sb.append(".");
+          }
+        }
+      }
+/*      if (vis == PlayerInfo.VISIBLE_VEINS
+          && info.getType() == SquareInfo.TYPE_ASCENSION_VEIN) {
+        //TODO
+      }*/
+    }
+    if (sb.toString().equals("<html>")) {
+      return null;
+    }
+    sb.append("</html>");
+    return sb.toString();
+  }
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();

@@ -156,6 +156,10 @@ public class StarMapView extends BlackPanel {
   private boolean autoFocus;
 
   /**
+   * Counter for updating tool tip.
+   */
+  private int toolTipCounter = 0;
+  /**
    * Main game
    */
   private Game game;
@@ -481,6 +485,15 @@ public class StarMapView extends BlackPanel {
       if (mapPanel.getRoute() == null && infoPanel.getFleetShowing() != null
           && infoPanel.getFleetOwner() == players.getCurrentPlayerInfo()) {
         mapPanel.setRoute(infoPanel.getFleetShowing().getRoute());
+      }
+      if (getPopup() == null) {
+        toolTipCounter++;
+        if (toolTipCounter > 120) {
+          toolTipCounter = 0;
+          mapPanel.setToolTipText(game.getStarMap().createToolTipBelowCursor());
+        }
+      } else {
+        mapPanel.setToolTipText(null);
       }
       mapPanel.drawMap(this.map);
       mapPanel.repaint();

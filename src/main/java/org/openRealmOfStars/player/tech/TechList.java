@@ -218,6 +218,46 @@ public class TechList {
   }
 
   /**
+   * Checks if any research has been completed for a given technology type
+   * and level.
+   *
+   * @param type The type of technology to check.
+   * @param level The level of the technology to verify.
+   * @return {@code true} if any research at the specified level is complete,
+   *         otherwise {@code false}.
+   */
+  private boolean hasReseachedOnLevel(final TechType type, final int level) {
+    int levelIndex = level - 1;
+    if (levelIndex >= MAX_TECH_LEVEL || levelIndex < 0) {
+      return false;
+    }
+    Tech[] techGot = getListForTypeAndLevel(type, level);
+    if (techGot.length == 0) {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Determines the highest level of completed research for a given
+   * technology type.
+   *
+   * @param type The technology type to check.
+   * @return The highest level (1-20) where research is complete,
+   *         or 1 if none are complete.
+   */
+  public int getTechLevelWhereReseach(final TechType type) {
+    int level = getTechLevel(type);
+    if (!hasReseachedOnLevel(type, level)) {
+      level = level - 1;
+    }
+    if (level < 1) {
+      level = 1;
+    }
+    return level;
+  }
+
+  /**
    * Get Tech Level
    * @param type Tech type which level is going to be checked
    * @return Level 1-20
@@ -812,7 +852,7 @@ public class TechList {
   /**
    * Get Tech list for certain tech type and level
    * @param type Tech Type to get the list
-   * @param level Level of tech list 1-10
+   * @param level Level of tech list 1-20
    * @return tech list as a tech array
    */
   public Tech[] getListForTypeAndLevel(final TechType type, final int level) {
@@ -831,7 +871,7 @@ public class TechList {
   /**
    * Get Tech list for certain tech type and level which are missing
    * @param type Tech Type to get the list
-   * @param level Level of tech list 1-10
+   * @param level Level of tech list 1-20
    * @return List of techs which are missing
    */
   public Tech[] getListMissingTech(final TechType type, final int level) {
@@ -882,7 +922,7 @@ public class TechList {
   /**
    * Is Tech list for certain level full
    * @param type Tech Type
-   * @param level Level of tech list 1-10
+   * @param level Level of tech list 1-20
    * @return true if full or false if not
    */
   public boolean isTechListForLevelFull(final TechType type, final int level) {

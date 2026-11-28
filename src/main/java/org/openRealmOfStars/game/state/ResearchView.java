@@ -371,17 +371,49 @@ public class ResearchView extends BlackPanel implements TreeSelectionListener,
     DefaultMutableTreeNode currentNode =
         (DefaultMutableTreeNode) techList.getModel().getRoot();
     techList.setSelectionPath(new TreePath(currentNode.getPath()));
+    TechType techType = null;
     do {
-        if (currentNode.getLevel() == 2) {
-          techList.expandPath(new TreePath(currentNode.getPath()));
+      if (currentNode.getLevel() == 1
+          && currentNode.getUserObject() instanceof String) {
+        String type = (String) currentNode.getUserObject();
+        if (type.equals("Combat")) {
+          techType = TechType.Combat;
         }
-        if (currentNode.getUserObject() instanceof Tech) {
-          Tech tech = (Tech) currentNode.getUserObject();
-          if (tech.getName().equals(focusTech)) {
-            techList.setSelectionPath(new TreePath(currentNode.getPath()));
+        if (type.equals("Defense")) {
+          techType = TechType.Defense;
+        }
+        if (type.equals("Hulls")) {
+          techType = TechType.Hulls;
+        }
+        if (type.equals("Planetary improvements")) {
+          techType = TechType.Improvements;
+        }
+        if (type.equals("Propulsion")) {
+          techType = TechType.Propulsion;
+        }
+        if (type.equals("Electronics")) {
+          techType = TechType.Electrics;
+        }
+      }
+      if (currentNode.getLevel() == 2
+          && currentNode.getUserObject() instanceof String) {
+        String level = (String) currentNode.getUserObject();
+        String[] parts = level.split(" ");
+        if (parts.length > 1) {
+          int number = Integer.parseInt(parts[1]);
+          if (number == this.player.getTechList().getTechLevelWhereReseach(
+              techType)) {
+            techList.expandPath(new TreePath(currentNode.getPath()));
           }
         }
-        currentNode = currentNode.getNextNode();
+      }
+      if (currentNode.getUserObject() instanceof Tech) {
+        Tech tech = (Tech) currentNode.getUserObject();
+        if (tech.getName().equals(focusTech)) {
+          techList.setSelectionPath(new TreePath(currentNode.getPath()));
+        }
+      }
+      currentNode = currentNode.getNextNode();
     } while (currentNode != null);
 
     base.add(greyPanel, BorderLayout.CENTER);

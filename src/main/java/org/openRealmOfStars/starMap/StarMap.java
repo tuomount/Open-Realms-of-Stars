@@ -52,6 +52,7 @@ import org.openRealmOfStars.player.espionage.IntelligenceBonusType;
 import org.openRealmOfStars.player.espionage.IntelligenceList;
 import org.openRealmOfStars.player.fleet.Fleet;
 import org.openRealmOfStars.player.fleet.FleetList;
+import org.openRealmOfStars.player.fleet.FleetVisibility;
 import org.openRealmOfStars.player.leader.Job;
 import org.openRealmOfStars.player.leader.Leader;
 import org.openRealmOfStars.player.leader.LeaderUtility;
@@ -5336,6 +5337,7 @@ public class StarMap {
       }
       if (isValidCoordinate(cursorX, cursorY)
           && fleetTiles[cursorX][cursorY] != null) {
+        PlayerInfo viewerInfo = players.getCurrentPlayerInfo();
         int playerIndex = fleetTiles[cursorX][cursorY].getPlayerIndex();
         if (playerIndex != -1) {
           PlayerInfo realm = getPlayerByIndex(playerIndex);
@@ -5344,22 +5346,26 @@ public class StarMap {
           for (int i = 0; i < realm.getFleets().getNumberOfFleets(); i++) {
             Fleet fleet = realm.getFleets().getByIndex(i);
             if (fleet.getX() == cursorX && fleet.getY() == cursorY) {
-              count++;
-              if (and) {
-                sb.append(" and");
-                and = false;
+              FleetVisibility visibility = new FleetVisibility(viewerInfo,
+                  fleet, playerIndex);
+              if (visibility.isFleetVisible()) {
+                count++;
+                if (and) {
+                  sb.append(" and");
+                  and = false;
+                  first = false;
+                }
+                if (orbiting) {
+                  sb.append(" orbiting fleets");
+                  orbiting = false;
+                  first = false;
+                }
+                if (!first) {
+                  sb.append("<br>");
+                }
                 first = false;
+                sb.append(fleet.getName());
               }
-              if (orbiting) {
-                sb.append(" orbiting fleets");
-                orbiting = false;
-                first = false;
-              }
-              if (!first) {
-                sb.append("<br>");
-              }
-              first = false;
-              sb.append(fleet.getName());
             }
           }
           if (count > 0) {

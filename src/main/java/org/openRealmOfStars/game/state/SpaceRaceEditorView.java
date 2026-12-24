@@ -663,7 +663,7 @@ public class SpaceRaceEditorView extends BlackPanel {
     diplomacyMusicCombo.setBorder(new SimpleBorder());
     diplomacyMusicCombo.setFont(GuiFonts.getFontCubellan());
     diplomacyMusicCombo.getModel()
-        .setSelectedItem(MusicPlayer.DIPLOMACY_MUSIC_LIST[0]);
+        .setSelectedItem(diplomacyMusics[0]);
     dlcr = new DefaultListCellRenderer();
     dlcr.setHorizontalAlignment(DefaultListCellRenderer.LEFT);
     diplomacyMusicCombo.setRenderer(dlcr);
@@ -887,7 +887,8 @@ public class SpaceRaceEditorView extends BlackPanel {
     sb.append(tmp.toUpperCase());
     sb.append("\",\n");
     sb.append("    \"DiplomacyMusic\": \"");
-    String music = (String) diplomacyMusicCombo.getSelectedItem();
+    Object obj = diplomacyMusicCombo.getSelectedItem();
+    String music = (String) obj;
     sb.append(music);
     sb.append("\",\n");
     sb.append("    \"NameGenerator\": \"");

@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 import org.openRealmOfStars.utilities.ErrorLogger;
@@ -158,6 +159,10 @@ public abstract class DataLoader<K, V> {
       return loadedDefs.size();
     } catch (IOException e) {
       ErrorLogger.log(e);
+    } catch (JSONException je) {
+      ErrorLogger.log("Error while loading URL: " + urlString);
+      ErrorLogger.log("JSONException: ");
+      ErrorLogger.log(je);
     }
     return 0;
   }
